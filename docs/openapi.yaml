@@ -1,0 +1,119 @@
+openapi: 3.1.0
+info:
+  title: EU Proposal RAG Retriever
+  description: >
+    Semantic search over chunked EU proposal text (Horizon Europe / H2020),
+    stored in LanceDB. Designed to be called as a Custom GPT Action.
+    Run the service locally (python 2_rag/run_retriever.py) and expose it over
+    HTTPS via a Cloudflare Tunnel; set the server URL below to your tunnel host.
+  version: "1.0.0"
+servers:
+  - url: https://your-tunnel-host.example
+    description: Replace with your own Cloudflare Tunnel HTTPS URL
+paths:
+  /search:
+    post:
+      operationId: searchProposalChunks
+      summary: Semantic search over proposal chunks
+      description: >
+        Returns the most relevant proposal chunks for a query, optionally
+        filtered by section_number (preferred), section_title (fallback), and
+        program. Filter precedence: section_number > section_title > program.
+        Results are ranked by embedding similarity (_distance, lower = closer).
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SearchRequest"
+      responses:
+        "200":
+          description: Matching chunks (embedding vectors excluded)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "401":
+          description: Missing or invalid API key
+        "500":
+          description: Search failed
+  /:
+    get:
+      operationId: healthCheck
+      summary: Service health / root
+      responses:
+        "200":
+          description: Service is up
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+  schemas:
+    SearchRequest:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          description: >
+            Rich semantic query. Use >= 10 meaningful tokens; include programme,
+            section, and domain terms for best results.
+        section_number:
+          type: string
+          nullable: true
+          description: Preferred filter, e.g. "1.1", "2.1", "3.2".
+        section_title:
+          type: string
+          nullable: true
+          description: Fallback filter when section_number is unavailable.
+        program:
+          type: string
+          nullable: true
+          enum: [h2020, horizon_europe]
+          description: Restrict to a programme.
+        top_k:
+          type: integer
+          default: 4
+          minimum: 1
+          maximum: 8
+          description: Number of chunks to return (clamped to 1..8).
+    SearchResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/Chunk"
+    Chunk:
+      type: object
+      properties:
+        text:
+          type: string
+        proposal_id:
+          type: string
+        proposal_name:
+          type: string
+        section_number:
+          type: string
+        section_title:
+          type: string
+        program:
+          type: string
+        chunk_index:
+          type: integer
+        order_in_file:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        token_count:
+          type: integer
+        _distance:
+          type: number
+          description: Embedding distance; lower is more similar.

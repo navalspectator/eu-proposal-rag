@@ -1,0 +1,32 @@
+# Data — contents ignored, folder structure tracked via .gitkeep
+# Add your own proposal PDFs to 1_data/raw/proposals/Horizon_Europe/
+1_data/raw/proposals/Horizon_Europe/*
+1_data/processed/pdf_to_md/*
+1_data/processed/chunks/*
+1_data/processed/vectors/*
+1_data/processed/metadata/*
+# Keep .gitkeep files and the NCP annotated templates
+!1_data/raw/proposals/Horizon_Europe/RVO_HE_annotated_template_v5.pdf
+!1_data/raw/proposals/Horizon_Europe/bridge2he_annotated-template.pdf
+!1_data/raw/proposals/Horizon_Europe/care4bio-ria-ia-annotated-template_final-version.pdf
+!**/.gitkeep
+
+# Python
+.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Logs
+logs/
+5_logs/
+
+# Editor / tooling
+.cursor/
+.vscode/
+.DS_Store
+**/.DS_Store
+
+
+# Secrets
